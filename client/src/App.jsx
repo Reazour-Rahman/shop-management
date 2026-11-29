@@ -230,7 +230,7 @@ function CrudPage({ title, path, noun, fields, columns, empty }) {
             )}
             {edit &&
               fields
-                .filter((f) => !(f.newOnly && edit._id))
+                .filter((f) => !(f.newOnly && edit._id) && !(f.editOnly && !edit._id))
                 .map((f) =>
                   f.type === "check" ? (
                     <Form.Check
@@ -341,6 +341,13 @@ const Products = () => (
         label: "Opening stock (only when adding)",
         type: "number",
         newOnly: true,
+      },
+      {
+        key: "openingQty",
+        label: "Opening stock (correction)",
+        type: "number",
+        editOnly: true,
+        help: "Fixes a wrong opening quantity. The current stock changes by the same amount. For newly bought goods use Purchase instead, not this.",
       },
       {
         key: "openingCost",

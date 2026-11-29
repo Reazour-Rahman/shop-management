@@ -73,9 +73,12 @@ app.delete('/api/clients/:id', wrap(async (req, res) => {
 // ---- Products & services ----
 /* const PF = ['name', 'brand', 'thickness', 'color', 'size', 'unit', 'price', 'stock', 'openingCost', 'lowStock', 'isService']; */
 const PF = ['name', 'brand', 'thickness', 'color', 'size', 'grade', 'lth', 'wth', 'pcs', 'unit', 'price', 'stock', 'openingCost', 'lowStock', 'isService', 'isContract'];
+const openingStock = require('../server/openingStock');
 app.get('/api/products', wrap(async (req, res) => {
   const q = (req.query.q || '').trim();
-  res.json(await Product.find(q ? { $or: ['name', 'brand', 'color', 'size', 'thickness'].map(k => ({ [k]: new RegExp(esc(q), 'i') })) } : {}).sort('name'));
+  const list = await Product.find(q ? { $or: ['name', 'brand', 'color', 'size', 'thickness'].map(k => ({ [k]: new RegExp(esc(q), 'i') })) } : {}).sort('name');
+  const oq = await openingStock.openingQtyMap(Product, StockMove, list); // so the edit form can show and correct the opening stock
+  res.json(list.map(p => ({ ...p.toObject(), openingQty: oq.get(String(p._id)) })));
 }));
 app.post('/api/products', wrap(async (req, res) => {
   // Opening cost: per-unit, or a total that is divided by the opening quantity
@@ -91,6 +94,11 @@ const p = await Product.create({ ...pick(req.body, PF), isService: !!(req.body.i
 app.put('/api/products/:id', wrap(async (req, res) => {
   const d = pick(req.body, PF.filter(k => k !== 'stock'));
   if (d.isContract) d.isService = true;
+  let p = await Product.findById(req.params.id);
+  if (!p) throw new Error('Product not found');
+  // Opening stock correction (not for service items): changes the current stock by the same amount
+  if (req.body.openingQty !== undefined && req.body.openingQty !== '' && req.body.openingQty !== null && !p.isService)
+    p = await openingStock.setOpeningQty(Product, StockMove, p, req.body.openingQty);
   res.json(await Product.findByIdAndUpdate(req.params.id, d, { new: true, runValidators: true }));
 }));
 app.delete('/api/products/:id', wrap(async (req, res) => {

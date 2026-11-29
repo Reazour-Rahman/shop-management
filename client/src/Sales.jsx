@@ -29,7 +29,6 @@ const SHOP = {
 const LOGO =
   "https://i.postimg.cc/r0L9SS4s/Madina-Glass-Architectural-Logo.png";
 
-
 const toBold = (str) =>
   [...String(str)]
     .map((ch) => {
@@ -229,7 +228,6 @@ const stack = (l, f, single) =>
       ))
     : single;
 
-
 // Invoice columns. Each entry is [heading, how to show a line, right-aligned?]
 const PRODUCT_COLS = [
   ["SL.", (l, i) => i + 1],
@@ -298,7 +296,13 @@ const MISTRY_COLS = [
 function Memo({ s, onHide, onMistry }) {
   const isService = s.saleType === "service",
     cols = isService ? SERVICE_COLS : PRODUCT_COLS;
-  const [info, setInfo] = useState({ prev: 0, pays: [], returned: 0, refunded: 0, waived: 0 }),
+  const [info, setInfo] = useState({
+      prev: 0,
+      pays: [],
+      returned: 0,
+      refunded: 0,
+      waived: 0,
+    }),
     [copy, setCopy] = useState("Office Copy");
   useEffect(() => {
     api(`/sales/${s._id}/prev-balance`).then(setInfo);
@@ -431,7 +435,13 @@ function Memo({ s, onHide, onMistry }) {
               <td key={c.method}>{n2(c.amount)}</td>
             ))}
             <td className="fw-bold">
-              {n2(totalDue - received - (info.returned || 0) - (info.waived || 0) + (info.refunded || 0))}
+              {n2(
+                totalDue -
+                  received -
+                  (info.returned || 0) -
+                  (info.waived || 0) +
+                  (info.refunded || 0),
+              )}
             </td>
           </tr>
         </tbody>
@@ -610,7 +620,8 @@ function Statement({ id, onHide }) {
         Total sales{d.opening ? " + opening balance" : ""}: {money(totalSale)}
         <br />
         Total paid{d.returns?.length ? " + returns" : ""}
-        {d.sales.some((x) => x.waived > 0) ? " + waived" : ""}: {money(totalPaid)}
+        {d.sales.some((x) => x.waived > 0) ? " + waived" : ""}:{" "}
+        {money(totalPaid)}
         <br />
         <b>Total due: {money(totalSale - totalPaid)}</b>
       </div>
@@ -932,6 +943,9 @@ function NewSale({ clients, products, onHide, onSaved }) {
   const numc = (i, k, w = 70) =>
     txt(i, k, w, { type: "number", min: "0", step: "any" });
 
+  const toBold = (n) =>
+    String(n).replace(/\d/g, (d) => String.fromCodePoint(0x1d7ce + +d));
+
   return (
     <Modal show onHide={onHide} fullscreen>
       <Form onSubmit={save}>
@@ -982,13 +996,15 @@ function NewSale({ clients, products, onHide, onSaved }) {
                         onChange={(e) => pick(i, e.target.value)}
                       >
                         <option value="">Choose item…</option>
-                        {products.map((p) => (
+                        {products.map((p, index) => (
                           <option key={p._id} value={p._id}>
+                            {" "}
                             {p.label || p.name} (
                             {p.isService
                               ? "service"
                               : `${p.stock} ${p.unit}, ${p.pcs || 0} pcs in stock`}
                             )
+                            {""} ({toBold(index + 1)})
                           </option>
                         ))}
                       </Form.Select>
@@ -1389,13 +1405,14 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
             <div className="small text-muted mb-2">
               Type LTH and WTH in MM. The customer invoice shows them in feet
               (304.8 MM = 1 FT, rounded up to the next 0.5 ft). QTY = LTH × WTH
-              × PCS in feet. <br /> If one service has windows of different sizes,
-              press "+ LTH × WTH" under it to add each size on its own line.
+              × PCS in feet. <br /> If one service has windows of different
+              sizes, press "+ LTH × WTH" under it to add each size on its own
+              line.
             </div>
           </div>
           <SaleFooter f={f} setF={setF} total={total} />
 
-          <hr className="mainHR"/>
+          <hr className="mainHR" />
           <div className="d-flex flex-wrap justify-content-between align-items-baseline mb-2">
             <h6 className="mb-0">Product Listing</h6>
             <span className="small text-muted">
@@ -1428,7 +1445,7 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
                   const over = p && +m.qty > p.stock;
                   return (
                     <tr key={i}>
-                      <td style={{ maxWidth:50, width:"20%" }}>
+                      <td style={{ maxWidth: 50, width: "20%" }}>
                         <Form.Select
                           size="sm"
                           value={m.product}
@@ -1439,7 +1456,8 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
                           <option value="">Choose product…</option>
                           {stockProducts.map((x) => (
                             <option key={x._id} value={x._id}>
-                              {x.label || x.name} ({x.stock} {x.unit} {toBold(`${x.pcs} pcs`)} )
+                              {x.label || x.name} ({x.stock} {x.unit}{" "}
+                              {toBold(`${x.pcs} pcs`)} )
                             </option>
                           ))}
                         </Form.Select>
@@ -1563,7 +1581,8 @@ function ReturnModal({ sale, products, onHide, onSaved }) {
       ? l.total - l.returnedAmount
       : (qty * l.total) / l.sold;
   };
-  const R = Math.round(info.lines.reduce((t, l) => t + value(l), 0) * 100) / 100;
+  const R =
+    Math.round(info.lines.reduce((t, l) => t + value(l), 0) * 100) / 100;
   const fromDue = Math.min(R, Math.max(0, info.due)),
     excess = Math.round((R - fromDue) * 100) / 100;
   const setE = (i, patch) =>
@@ -1757,7 +1776,8 @@ function ReturnModal({ sale, products, onHide, onSaved }) {
                           {products.map((p) => (
                             <option key={p._id} value={p._id}>
                               {p.label || p.name} (
-                              {p.isService ? "service" : `${p.stock} ${p.unit}`})
+                              {p.isService ? "service" : `${p.stock} ${p.unit}`}
+                              )
                             </option>
                           ))}
                         </Form.Select>
@@ -1943,7 +1963,9 @@ function ReturnMemo({ ret, sale, onHide }) {
       </Table>
       <div className="small">
         {ret.fromDue > 0 && (
-          <div>Adjusted against the due of this invoice : {n2(ret.fromDue)}</div>
+          <div>
+            Adjusted against the due of this invoice : {n2(ret.fromDue)}
+          </div>
         )}
         {ret.credit > 0 && (
           <div>
@@ -1985,7 +2007,9 @@ function ReturnsList({ sale, onHide, onChanged }) {
     if (
       !confirm(
         `Delete ${r.returnNo}? The goods leave the stock again and ${sale.invoiceNo} goes back to how it was.` +
-          (r.exchangeSale ? ` The exchange invoice ${r.exchangeSale.invoiceNo} is deleted too.` : ""),
+          (r.exchangeSale
+            ? ` The exchange invoice ${r.exchangeSale.invoiceNo} is deleted too.`
+            : ""),
       )
     )
       return;
@@ -2611,7 +2635,7 @@ export function Sales() {
                         onClick={async () => {
                           if (
                             !window.confirm(
-                              `Undo the Moukuf of ${money(s.waived)} on ${s.invoiceNo}? That amount will become due again.`
+                              `Undo the Moukuf of ${money(s.waived)} on ${s.invoiceNo}? That amount will become due again.`,
                             )
                           )
                             return;
@@ -2626,7 +2650,7 @@ export function Sales() {
                         Undo WAIVED
                       </Button>
                     )}
-                    {s.saleType !== 'service' && (
+                    {s.saleType !== "service" && (
                       <Button
                         size="sm"
                         variant="outline-warning"
