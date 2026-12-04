@@ -27,6 +27,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Dashboard, IncomeStatement } from "./Reports.jsx";
+import logo from "../asset/logo.png"
 
 function Login({ onDone }) {
   const [f, setF] = useState({ username: "", password: "" });
@@ -230,7 +231,9 @@ function CrudPage({ title, path, noun, fields, columns, empty }) {
             )}
             {edit &&
               fields
-                .filter((f) => !(f.newOnly && edit._id) && !(f.editOnly && !edit._id))
+                .filter(
+                  (f) => !(f.newOnly && edit._id) && !(f.editOnly && !edit._id),
+                )
                 .map((f) =>
                   f.type === "check" ? (
                     <Form.Check
@@ -291,7 +294,8 @@ const Clients = () => (
       { key: "note", label: "Note" },
       {
         key: "openingDue",
-        label: "Opening due (৳): what this client already owed before you started using this system",
+        label:
+          "Opening due (৳): what this client already owed before you started using this system",
         type: "number",
         help: "Leave empty if nothing is owed. It is not counted as a sale in the income statement.",
       },
@@ -333,7 +337,11 @@ const Products = () => (
       { key: "grade", label: "Grade (A, B, C… optional)" },
       { key: "lth", label: "LTH (length)", type: "number" },
       { key: "wth", label: "WTH (width)", type: "number" },
-      { key: "pcs", label: "PCS in stock (separate count, not used in calculations)", type: "number" },
+      {
+        key: "pcs",
+        label: "PCS in stock (separate count, not used in calculations)",
+        type: "number",
+      },
       { key: "unit", label: "Unit (sq ft, piece…)" },
       { key: "price", label: "Default price (৳)", type: "number" },
       {
@@ -486,10 +494,24 @@ export default function App() {
   };
   return (
     <div className="app-shell">
-      <aside className={"sidebar" + (open ? " open" : "")} >
-        <div className="d-flex align-items-center pt-3" style={{ backgroundColor: "white" }}>
-          {/* <img src="../asset/Logo.png" width={100} alt="" /> */}
-          <img src='https://i.postimg.cc/r0L9SS4s/Madina-Glass-Architectural-Logo.png' width={100} border='0' alt='Madina-Glass-Architectural-Logo'/>
+      <aside className={"sidebar" + (open ? " open" : "")}>
+        <div
+          className="d-flex align-items-center pt-3 gap-3"
+          style={{ backgroundColor: "white" }}
+        >
+          <div style={{ flex: "0 0 100px", width: 100 }}>
+            <img
+              src={logo}
+              alt="Madina-Glass-Architectural-Logo"
+              style={{
+                display: "block",
+                width: "100%",
+                height: "auto",
+                maxWidth: "none",
+                objectFit: "contain",
+              }}
+            />
+          </div>
           <div className="sb-brand p-0">
             <h6 className=" mb-0" style={{ color: "#011a33" }}>
               Madina Glass & <br />
