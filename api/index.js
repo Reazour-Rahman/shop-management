@@ -96,10 +96,18 @@ app.put('/api/products/:id', wrap(async (req, res) => {
   if (d.isContract) d.isService = true;
   let p = await Product.findById(req.params.id);
   if (!p) throw new Error('Product not found');
+  const costChanged = d.openingCost !== undefined && (Number(d.openingCost) || 0) !== (p.openingCost || 0);
+  let qtyChanged = false;
   // Opening stock correction (not for service items): changes the current stock by the same amount
-  if (req.body.openingQty !== undefined && req.body.openingQty !== '' && req.body.openingQty !== null && !p.isService)
+  if (req.body.openingQty !== undefined && req.body.openingQty !== '' && req.body.openingQty !== null && !p.isService) {
+    const before = p.stock;
     p = await openingStock.setOpeningQty(Product, StockMove, p, req.body.openingQty);
-  res.json(await Product.findByIdAndUpdate(req.params.id, d, { new: true, runValidators: true }));
+    qtyChanged = p.stock !== before;
+  }
+  const saved = await Product.findByIdAndUpdate(req.params.id, d, { new: true, runValidators: true });
+  // A corrected opening quantity or opening cost also corrects the average cost
+  if (!saved.isService && (qtyChanged || costChanged)) saved.avgCost = await openingStock.refreshAvgCost(Product, StockMove, Purchase, saved);
+  res.json(saved);
 }));
 app.delete('/api/products/:id', wrap(async (req, res) => {
   if ((await Sale.exists({ 'items.product': req.params.id })) || (await Sale.exists({ 'materials.product': req.params.id })) || (await Purchase.exists({ 'items.product': req.params.id }))) throw new Error('This item is used in sales or purchases, so it cannot be deleted');

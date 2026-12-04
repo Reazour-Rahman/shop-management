@@ -1003,8 +1003,7 @@ function NewSale({ clients, products, onHide, onSaved }) {
                             {p.isService
                               ? "service"
                               : `${p.stock} ${p.unit}, ${p.pcs || 0} pcs in stock`}
-                            )
-                            {""} ({toBold(index + 1)})
+                            ){""} ({toBold(index + 1)})
                           </option>
                         ))}
                       </Form.Select>
@@ -1192,6 +1191,9 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
   );
   const numc = (i, k, w, props = {}) =>
     input(i, k, w, { type: "number", min: "0", step: "any", ...props });
+
+  /*     const toBold = (n) =>
+    String(n).replace(/\d/g, (d) => String.fromCodePoint(0x1d7ce + +d)); */
 
   return (
     <Modal show onHide={onHide} fullscreen>
@@ -1443,6 +1445,7 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
                 {lst.map((m, i) => {
                   const p = stockProducts.find((x) => x._id === m.product);
                   const over = p && +m.qty > p.stock;
+                  console.log(i+1)
                   return (
                     <tr key={i}>
                       <td style={{ maxWidth: 50, width: "20%" }}>
@@ -1457,7 +1460,7 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
                           {stockProducts.map((x) => (
                             <option key={x._id} value={x._id}>
                               {x.label || x.name} ({x.stock} {x.unit}{" "}
-                              {toBold(`${x.pcs} pcs`)} )
+                              {toBold(`${x.pcs} pcs`)} ) ({toBold(i)})
                             </option>
                           ))}
                         </Form.Select>

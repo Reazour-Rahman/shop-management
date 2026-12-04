@@ -28,4 +28,17 @@ async function setOpeningQty(Product, StockMove, p, wanted) {
   await p.save();
   return p;
 }
-module.exports = { openingQtyMap, setOpeningQty };
+// After the opening quantity or opening cost is corrected, the average cost has to follow.
+// Average cost = (opening qty x opening cost + everything bought) / (opening qty + qty bought), the same basis the Income Statement uses for stock value.
+async function refreshAvgCost(Product, StockMove, Purchase, p) {
+  const openQty = Math.max((await openingQtyMap(Product, StockMove, [p])).get(String(p._id)), 0);
+  const oc = p.openingCost || 0;
+  let qty = openQty, val = openQty * oc;
+  const purs = await Purchase.find({ 'items.product': p._id });
+  for (const pu of purs) for (const l of pu.items) if (String(l.product) === String(p._id)) { qty += l.qty; val += l.total; }
+  const avg = qty > 0 ? r4(val / qty) : oc;
+  await Product.updateOne({ _id: p._id }, { $set: { avgCost: avg } });
+  await StockMove.updateMany({ product: p._id, type: 'opening' }, { $set: { cost: oc } });
+  return avg;
+}
+module.exports = { openingQtyMap, setOpeningQty, refreshAvgCost };
