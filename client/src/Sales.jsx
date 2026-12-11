@@ -13,6 +13,7 @@ import {
 import { api } from "./api";
 import OptionSelect from "./OptionSelect.jsx";
 import ProductPicker from "./ProductPicker.jsx";
+import logoImage from "../asset/logo.png";
 import {
   GRADES,
   blankSize,
@@ -27,8 +28,7 @@ const SHOP = {
   address: "Thana Road, Chaumuhoni 100 Meter South, Ramu, Cox’s Bazar",
   phone: "01851-235580, 01316754727, 01821-753879, 01619-563481",
 };
-const LOGO =
-  "https://i.postimg.cc/r0L9SS4s/Madina-Glass-Architectural-Logo.png";
+const LOGO = logoImage; // the logo file kept inside the project (client/asset/logo.png)
 
 const toBold = (str) =>
   [...String(str)]
