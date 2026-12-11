@@ -12,6 +12,7 @@ import {
 } from "react-bootstrap";
 import { api } from "./api";
 import OptionSelect from "./OptionSelect.jsx";
+import ProductPicker from "./ProductPicker.jsx";
 import {
   GRADES,
   blankSize,
@@ -988,25 +989,15 @@ function NewSale({ clients, products, onHide, onSaved }) {
                     {txt(i, "size", 80)}
                     {txt(i, "thickness", 60)}
                     <td>
-                      <Form.Select
-                        size="sm"
-                        required
-                        style={{ minWidth: 220 }}
+                      <ProductPicker
+                        products={products}
                         value={it.product}
-                        onChange={(e) => pick(i, e.target.value)}
-                      >
-                        <option value="">Choose item…</option>
-                        {products.map((p, index) => (
-                          <option key={p._id} value={p._id}>
-                            {" "}
-                            {p.label || p.name} (
-                            {p.isService
-                              ? "service"
-                              : `${p.stock} ${p.unit}, ${p.pcs || 0} pcs in stock`}
-                            ){""} ({toBold(index + 1)})
-                          </option>
-                        ))}
-                      </Form.Select>
+                        onChange={(id) => pick(i, id)}
+                        placeholder="Choose item…"
+                        required
+                        showIndex
+                        minWidth={250}
+                      />
                     </td>
                     {txt(i, "grade", 70, { list: "grade-list" })}
                     {txt(i, "color", 80)}
@@ -1448,22 +1439,13 @@ function NewServiceSale({ clients, products, onHide, onSaved }) {
                   console.log(i+1)
                   return (
                     <tr key={i}>
-                      <td style={{ maxWidth: 50, width: "20%" }}>
-                        <Form.Select
-                          size="sm"
+                      <td style={{ minWidth: 250 }}>
+                        <ProductPicker
+                          products={stockProducts}
                           value={m.product}
-                          onChange={(e) =>
-                            setList(i, { product: e.target.value })
-                          }
-                        >
-                          <option value="">Choose product…</option>
-                          {stockProducts.map((x) => (
-                            <option key={x._id} value={x._id}>
-                              {x.label || x.name} ({x.stock} {x.unit}{" "}
-                              {toBold(`${x.pcs} pcs`)} ) ({toBold(i)})
-                            </option>
-                          ))}
-                        </Form.Select>
+                          onChange={(id) => setList(i, { product: id })}
+                          minWidth={250}
+                        />
                       </td>
                       <td>{p?.brand}</td>
                       <td>{p?.size}</td>
@@ -2137,21 +2119,12 @@ function Materials({ sale, products, onHide }) {
         <Form onSubmit={add}>
           <Row className="g-2 mb-3">
             <Col md={5}>
-              <Form.Select
+              <ProductPicker
                 required
+                products={list.filter((p) => !p.isService)}
                 value={f.product}
-                onChange={(e) => setF({ ...f, product: e.target.value })}
-              >
-                <option value="">Choose product…</option>
-                {list
-                  .filter((p) => !p.isService)
-                  .map((p) => (
-                    <option key={p._id} value={p._id}>
-                      {p.label || p.name} ({p.stock} {p.unit}, {p.pcs || 0} pcs
-                      in stock)
-                    </option>
-                  ))}
-              </Form.Select>
+                onChange={(id) => setF({ ...f, product: id })}
+              />
             </Col>
             <Col md={2}>
               <Form.Control

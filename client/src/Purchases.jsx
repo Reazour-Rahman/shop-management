@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Form, Modal, Alert, Card, Table, Badge, Row, Col } from 'react-bootstrap';
 import { api } from './api';
 import { PayModal, MethodSelect, money, fdate, today, COLOR } from './Sales.jsx';
+import ProductPicker from './ProductPicker.jsx';
 
 const age = d => Math.floor((Date.now() - new Date(d)) / 864e5);
 const blank = { product: '', qty: '', pcs: '', cost: '' };
@@ -41,9 +42,7 @@ function NewPurchase({ suppliers, products, onHide, onSaved }) {
           <thead><tr><th style={{ width: '38%' }}>Product</th><th>Quantity</th><th>PCS</th><th>Unit cost (৳)</th><th className="text-end">Total</th><th /></tr></thead>
           <tbody>{items.map((it, i) => (
             <tr key={i}>
-              <td><Form.Select required value={it.product} onChange={e => setItem(i, { product: e.target.value })}>
-                <option value="">Choose product…</option>
-                {products.filter(p => !p.isService).map(p => <option key={p._id} value={p._id}>{p.label || p.name} ({p.stock} {p.unit}, {p.pcs || 0} pcs now)</option>)}</Form.Select></td>
+              <td><ProductPicker required products={products.filter(p => !p.isService)} value={it.product} onChange={id => setItem(i, { product: id })} /></td>
               <td><Form.Control type="number" min="0" step="any" value={it.qty} onChange={e => setItem(i, { qty: e.target.value })} /></td>
               <td><Form.Control type="number" min="0" step="any" value={it.pcs} onChange={e => setItem(i, { pcs: e.target.value })} /></td>
               <td><Form.Control type="number" min="0" step="any" value={it.cost} onChange={e => setItem(i, { cost: e.target.value })} /></td>

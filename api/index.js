@@ -78,7 +78,7 @@ app.get('/api/products', wrap(async (req, res) => {
   const q = (req.query.q || '').trim();
   const list = await Product.find(q ? { $or: ['name', 'brand', 'color', 'size', 'thickness'].map(k => ({ [k]: new RegExp(esc(q), 'i') })) } : {}).sort('name');
   const oq = await openingStock.openingQtyMap(Product, StockMove, list); // so the edit form can show and correct the opening stock
-  res.json(list.map(p => ({ ...p.toObject(), openingQty: oq.get(String(p._id)) })));
+  res.json(list.map(p => ({ ...p.toJSON(), openingQty: oq.get(String(p._id)) }))); // toJSON keeps the 'label' virtual
 }));
 app.post('/api/products', wrap(async (req, res) => {
   // Opening cost: per-unit, or a total that is divided by the opening quantity
